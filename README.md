@@ -1,134 +1,87 @@
-# Project Quickstart
+# Pipeline
 
-Crée un projet web moderne en quelques minutes avec Claude Code. Setup complet, testé, prêt à développer.
+A minimal CRM for sales reps and managers. Prototype (v0.1).
 
-## Stack incluse
+## What it does
 
-| Catégorie | Technologies |
-|-----------|-------------|
-| **Build** | Vite |
-| **Frontend** | React 18 + TypeScript |
-| **Styling** | Tailwind CSS + shadcn/ui |
-| **Routing** | React Router v6 |
-| **Data** | TanStack Query |
-| **Forms** | React Hook Form + Zod |
-| **Backend** | Supabase (optionnel) |
+Pipeline gives sales reps a fast way to manage contacts, track deals through a simple four-stage pipeline, and keep notes between calls — while giving sales managers a single dashboard view of team performance.
 
-## Ce que fait `/initproject`
+**v0.1 scope (5 user stories):**
 
-```
-PHASE 1 → Questions (nom du projet, besoin backend ?)
-    ↓
-PHASE 2 → Setup technique (Vite, React, Tailwind, i18n, etc.)
-    ↓
-PHASE 3 → Config Supabase (si demandé)
-    ↓
-PHASE 4 → Test de validation (mini-app qui affiche une table Supabase)
-    ↓
-PHASE 5 → Demande ton PRD et nettoie la table de test
-    ↓
-PHASE 6 → Génère CLAUDE.md (conventions génériques)
-    ↓
-PHASE 7 → Crée le repo GitHub et push
-```
+1. Manage contacts (create, edit, delete — with cascading deletes).
+2. Create deals linked to a contact (title, value EUR, stage).
+3. Move deals through stages: **New → Qualified → Won → Lost**.
+4. Add notes to a contact or a deal, most recent first.
+5. Team dashboard with KPI cards and deals-by-stage view.
 
-## Prérequis
+See the full PRD for acceptance criteria and non-goals.
 
-- [Node.js](https://nodejs.org/) 18+
-- [Claude Code](https://claude.com/code) installé
-- [GitHub CLI](https://cli.github.com/) (pour créer le repo automatiquement)
+## Stack
 
-## Utilisation
+- Vite + React 18 + TypeScript
+- Tailwind CSS + shadcn/ui + lucide-react
+- React Router v6
+- TanStack Query
+- React Hook Form + Zod
+- react-i18next (infrastructure wired for fr / en / de / lu; UI ships English for v0.1)
+- Supabase client (provisioned for v0.2; v0.1 uses in-memory state per the PRD)
 
-### 1. Clone ce repo avec le nom de ton projet
+## Getting started
 
 ```bash
-git clone https://github.com/alex-hotton/project-quickstart.git nom-de-ton-projet
-cd nom-de-ton-projet
+npm install
+npm run dev
 ```
 
-Le dossier cloné sera transformé en ton projet (pas de nouveau dossier créé).
+Then open the local URL Vite prints (default `http://localhost:5173`).
 
-### 2. Lance Claude Code
+## Scripts
 
-```bash
-claude
-```
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Type-check + build for production |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Lint |
 
-### 3. Exécute la commande
+## Environment
 
-```
-/initproject
-```
-
-### 4. Suis les étapes
-
-Claude Code va :
-
-1. **Te poser des questions** : nom du projet, besoin d'un backend ?
-2. **Setup le projet** : installe tout, configure Tailwind, shadcn, etc.
-3. **Configurer Supabase** : te guide pour créer le projet et récupérer les clés
-4. **Tester la connexion** : crée une mini-app qui affiche une table de test
-5. **Demander ton PRD** : pour comprendre ce que tu veux construire
-6. **Générer CLAUDE.md** : le contexte complet du projet pour Claude Code
-7. **Créer le repo GitHub** : et push le premier commit
-
-## Résultat final
+Create a `.env` in the project root:
 
 ```
-mon-projet/
-├── src/
-│   ├── components/
-│   │   └── ui/           # Composants shadcn/ui
-│   ├── hooks/            # Custom hooks (+ useAuth si Supabase)
-│   ├── lib/
-│   │   └── utils.ts      # Utilitaires
-│   ├── pages/            # Pages de l'app
-│   ├── services/         # Supabase client
-│   ├── types/            # Types TypeScript
-│   └── App.tsx
-├── CLAUDE.md             # ⭐ Contexte du projet basé sur ton PRD
-├── .env                  # Variables d'environnement
-├── .mcp.json            # Config MCP Supabase
-├── tailwind.config.js
-├── vite.config.ts
-└── README.md
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon-key>
 ```
 
-## Le fichier CLAUDE.md
+The Supabase client is wired in `src/services/supabase.ts` but is not consumed by v0.1 features — it is kept ready for the v0.2 persistence milestone.
 
-C'est le fichier le plus important. Il contient :
+## Project structure
 
-- Description du projet
-- Stack technique
-- Structure des dossiers
-- Fonctionnalités (MVP et futures)
-- Modèle de données
-- Routes/pages
-- Conventions de code
+```
+src/
+├── components/
+│   ├── ui/         shadcn/ui primitives
+│   ├── layout/     shared layout
+│   └── features/   feature components
+├── hooks/          custom hooks
+├── lib/            utilities (cn, i18n init)
+├── locales/        fr/en/de/lu translation JSON
+├── pages/          route pages
+├── services/       Supabase client, external services
+└── types/          global TypeScript types
 
-Claude Code le lit automatiquement et comprend ton projet.
-
-## Configuration Supabase
-
-Si tu choisis d'utiliser Supabase, tu auras besoin de :
-
-1. **Créer un projet** sur [supabase.com](https://supabase.com)
-2. **Récupérer tes clés** dans Settings > API :
-   - `VITE_SUPABASE_URL` : URL du projet
-   - `VITE_SUPABASE_ANON_KEY` : Clé anon/public
-   - `service_role key` : Pour le MCP
-
-## Commandes disponibles
-
-Une fois ton projet créé :
-
-```bash
-npm run dev      # Démarre le serveur de dev
-npm run build    # Build pour la production
-npm run preview  # Preview du build
+supabase/
+└── migrations/     versioned SQL (used once persistence lands in v0.2)
 ```
 
-## Support
+## Conventions
 
-Des questions ? Ouvre une issue sur ce repo.
+See [`CLAUDE.md`](./CLAUDE.md) for the full conventions (migrations, RLS, i18n, SEO, naming, commit style).
+
+## Release plan
+
+| Milestone | Scope |
+|-----------|-------|
+| **v0.1** (this prototype) | All 5 user stories, in-memory state, single-user |
+| **v0.2** (next) | Supabase persistence, drag-and-drop board, contact search |
+| **v0.3** | Auth, multi-user, activity timeline |
